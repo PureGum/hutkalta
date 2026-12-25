@@ -22,7 +22,7 @@
 #inst{align-self:center;margin-top:auto;background:none;color:var(--soft);font-size:14px;padding:0 12px}
 /* מסך מלא באייפון: לא להיכנס מתחת למצלמה ולפס התחתון */
 :root{--safe:calc(var(--top) + env(safe-area-inset-bottom));--top:calc(env(safe-area-inset-top)*1.45);--bot:env(safe-area-inset-bottom)}
-body:has(#inst:not([hidden])){--menu:414px}
+body{--menu:414px}
 /* iOS מטשטש רצועה מתחת לשעון, אז מתחילים קצת נמוך ממנה */
 body{padding:var(--top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
 #how p{border:0;padding:0;margin:0 0 10px}#os{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:12px;background:#f0dcc2;margin-bottom:12px}#os button{background:none;font-weight:600}#os [aria-pressed=true]{background:var(--deep);color:#fff;font-weight:800}#now{width:100%;margin-bottom:8px}#how svg{width:22px;height:22px;vertical-align:-5px}
@@ -196,7 +196,7 @@ dialog .go{color:#2b0d06}
    <button id="mPlay"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="7.500"/><circle cx="12" cy="12" r="2"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5"/></svg><b>משחק</b><span id="tPlay"></span></button>
   </div>
   <button id="book" class="lnk"></button>
-  <button id="inst" hidden>להוסיף למסך הבית</button>
+  <button id="inst">להוסיף למסך הבית</button>
  </div>
  <div id="game" hidden>
   <div id="bar"><i></i></div>
@@ -213,7 +213,7 @@ dialog .go{color:#2b0d06}
  <div id="os" role="group" aria-label="סוג הטלפון"><button id="os-ios">אייפון</button><button id="os-and">אנדרואיד</button></div><button class="go" id="now" hidden>להוסיף עכשיו</button><div id="hb"></div>
  <div class="row"><small>אחרי ההוספה פותחים תמיד מהאייקון. השיא נשמר שם.</small><button class="go" id="hx">סגירה</button></div></dialog>
 <dialog id="cfg" aria-labelledby="ch"><h2 id="ch">הגדרות</h2><div id="sets"></div>
- <div class="rows"><button id="gear"></button><button id="eggs"></button><button id="inst2">איך מוסיפים למסך הבית</button></div>
+ <div class="rows"><button id="gear"></button><button id="eggs"></button></div>
  <div class="row"><span></span><button class="go" id="cx">סגירה</button></div></dialog>
 <dialog id="dlg" aria-labelledby="dh"><h2 id="dh">תרגיל פרט: הסדר המלא</h2><div id="full"></div>
  <div class="row"><small>המשחק הוא לשינון בלבד. במטווח פועלים לפי המפקד והוראות הבטיחות.</small><button class="go" id="dx">סגירה</button></div></dialog>
@@ -769,20 +769,18 @@ hot?.ready?hot.ready(boot):boot(hot?.data??{});
 { // התקנה למסך הבית ועבודה בלי אינטרנט
 const $=i=>document.getElementById(i),inApp=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
 const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||navigator.platform=='MacIntel'&&navigator.maxTouchPoints>1;let ask=null;
-$('inst').hidden=!!inApp;
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();ask=e});
-addEventListener('appinstalled',()=>$('inst').hidden=true);
 const share='<svg viewBox="0 0 24 24" fill="none" stroke="#1769d2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M8 6.5 12 3l4 3.5M8 10H5v11h14V10h-3"/></svg>',dots='<svg viewBox="0 0 24 24" fill="#2b1719" aria-hidden="true"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>';
 const GUIDE={ios:['פותחים את הקישור ב־<b>Safari</b>.',`לוחצים על כפתור השיתוף ${share}. אם הוא לא מופיע, לוחצים קודם על שלוש הנקודות.`,'גוללים ובוחרים <b>הוספה למסך הבית</b> (Add to Home Screen).','לוחצים <b>הוספה</b>. האייקון של הותקלת מופיע במסך הבית.'],
  and:['פותחים את הקישור ב־<b>Chrome</b>.',`לוחצים על שלוש הנקודות ${dots} למעלה.`,'בוחרים <b>הוספה למסך הבית</b> (Add to Home screen) או <b>התקנת האפליקציה</b>.','מאשרים. האייקון של הותקלת מופיע במסך הבית.']};
 const guide=o=>{for(const k in GUIDE)$('os-'+k).setAttribute('aria-pressed',k==o);$('hb').innerHTML='<ol>'+GUIDE[o].map(s=>`<li>${s}</li>`).join('')+'</ol>';$('now').hidden=!(ask&&o=='and')};
 for(const k in GUIDE)$('os-'+k).onclick=()=>guide(k);
-$('inst').onclick=$('inst2').onclick=()=>{$('cfg').close();guide(ios?'ios':'and');$('how').showModal();$('how').scrollTop=0};
+$('inst').onclick=()=>{guide(ios?'ios':'and');$('how').showModal();$('how').scrollTop=0};
 $('now').onclick=()=>{const a=ask;ask=null;$('how').close();a?.prompt()};
 $('hx').onclick=()=>$('how').close();
 navigator.storage?.persist?.().catch(()=>0);
 // עדכון לבד: בכל פתיחה וחזרה מהרקע בודקים אם יש גרסה חדשה. מרעננים רק בתפריט, לא באמצע משחק
-const VER='6821a352b1',sw=navigator.serviceWorker;
+const VER='61a8052096',sw=navigator.serviceWorker;
 if(sw){let reg,due=0;let had=!!sw.controller;
  const calm=()=>!document.hidden&&!$('menu').hidden&&$('intro').hidden&&!document.querySelector('dialog[open]');
  const apply=()=>{if(due&&calm()){due=0;location.reload()}};setInterval(apply,1000);
