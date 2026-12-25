@@ -21,6 +21,8 @@
 @font-face{font-family:Karantina;src:url(fonts/karantina-latin.woff2) format('woff2');font-weight:700;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-200B,U+2011-206F,U+20AC,U+2122}
 #inst{align-self:center;margin-top:auto;background:none;color:var(--soft);font-size:14px;padding:0 12px}
 /* מסך מלא באייפון: לא להיכנס מתחת למצלמה ולפס התחתון */
+:root{--safe:calc(env(safe-area-inset-top) + env(safe-area-inset-bottom))}
+body:has(#inst:not([hidden])){--menu:414px}
 body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
 #how p{border:0;padding:0;margin:0 0 10px}#os{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:12px;background:#f0dcc2;margin-bottom:12px}#os button{background:none;font-weight:600}#os [aria-pressed=true]{background:var(--deep);color:#fff;font-weight:800}#now{width:100%;margin-bottom:8px}#how svg{width:22px;height:22px;vertical-align:-5px}
 #how ol{margin:0;padding-inline-start:1.3em}#how li{margin:8px 0}
@@ -60,9 +62,9 @@ h1{font:700 clamp(58px,12vh,118px)/.85 Karantina,Heebo,sans-serif;margin:0}
 #title h1{pointer-events:auto;user-select:none;-webkit-user-select:none;width:max-content;margin-inline:auto;touch-action:manipulation}
 .links{display:flex;gap:20px}.links button{background:none;color:var(--soft);padding:0 4px;font-size:15px;text-decoration:underline;text-underline-offset:4px}
 #note{display:inline-block;margin-top:8px;padding:2px 14px;border-radius:20px;background:#3a1714;color:#ffe3a8;font-weight:800;font-size:16px}
-#lvls{display:grid;grid-template-columns:repeat(auto-fit,minmax(88px,1fr));gap:4px}
+#lvls{display:grid;grid-template-columns:repeat(auto-fit,minmax(76px,1fr));gap:4px}
 #lvls button{background:none;padding:4px 2px;font-size:16px;color:var(--soft)}#lvls [aria-pressed=true]{background:var(--deck2);color:var(--ink);font-weight:600}
-#menu{padding-top:10px;display:flex;flex-direction:column;gap:clamp(10px,2.2vh,20px);height:100%}
+#menu{padding-top:10px;display:flex;flex-direction:column;gap:clamp(10px,2.2vh,20px)}
 .modes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:4px}
 .modes button{position:relative;display:grid;justify-items:center;gap:4px;padding:clamp(12px,2.2vh,20px) 6px clamp(10px,1.8vh,16px);border-radius:16px;background:var(--hot);color:#2b1108;line-height:1.2;box-shadow:0 5px 0 var(--deep)}
 .modes button:active{transform:translateY(4px);box-shadow:0 1px 0 var(--deep)}
@@ -70,7 +72,8 @@ h1{font:700 clamp(58px,12vh,118px)/.85 Karantina,Heebo,sans-serif;margin:0}
 .modes em{position:absolute;top:-11px;font-style:normal;font-size:13px;font-weight:600;line-height:1;padding:5px 10px;border-radius:12px;background:var(--ink);color:#2b1719;white-space:nowrap}
 .lnk{align-self:center;background:none;color:var(--sand);padding:0 12px;font-size:16px;text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:1px}
 .rows button{display:flex;width:100%;justify-content:space-between;align-items:center;background:none;border-radius:0;border-bottom:1px solid #e6cdb2;padding:0;color:#2b1719;min-height:48px}.rows b{font-weight:400}.rows small{font-size:15px;color:#7d3a1f}.rows i{font-style:normal;font-weight:800;width:26px;height:26px;border-radius:50%;background:var(--deep);color:#fff;line-height:26px;text-align:center}
-#conf{position:relative;display:grid;place-items:center}#conf.new::after{content:"";position:absolute;top:7px;inset-inline-end:7px;width:9px;height:9px;border-radius:50%;background:var(--hot);box-shadow:0 0 0 2px var(--deck2)}
+#conf,#help{display:grid;place-items:center}
+#hi{max-width:400px}#hi p{border:0;padding:0;margin:0}#hi .row{justify-content:flex-start}#hi #hn{background:none;color:#7d3a1f;font-weight:600}#hi small{display:block;margin-top:14px;color:#6b4a3c}
 #tour{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;padding:0;margin:0;background:none;border-radius:0;overflow:hidden}#tour::backdrop{background:none}
 #spot{position:absolute;border-radius:14px;box-shadow:0 0 0 3px var(--hot),0 0 0 200vmax #170b0cd0;transition:all .25s}
 #tcard{position:absolute;width:min(430px,calc(100% - 24px));padding:16px 18px;border-radius:16px;background:#fffaf0;color:#2b1719}
@@ -157,7 +160,7 @@ dialog .go{color:#2b0d06}
  header{gap:8px}header button{padding:0 10px}
 }
 /* תפריט: הציור נמוך יותר, והכפתורים נושמים מעל הסרגל של Safari */
-@media(min-height:481px),(max-width:559px){body.home:not(.intro){height:auto;grid-template-rows:auto clamp(150px,calc(100dvh - 381px),46dvh) 1fr}}
+@media(min-height:481px),(max-width:559px){body.home:not(.intro){height:auto;align-content:center;grid-template-rows:auto clamp(150px,calc(100dvh - var(--menu,381px) - var(--safe,0px)),min(46dvh,460px)) auto}body.home header{padding-block:10px}}
 /* מסך נמוך: בטלפון לרוחב הסצנה בצד והתשובות לידה, כדי שהכול ייראה בלי גלילה */
 @media(max-height:600px){#ask #clock{font-size:36px}#ask b{font-size:16px}body{grid-template-rows:auto minmax(130px,1fr) auto}#ask{padding:3px 0}.opts{gap:6px}.opts button{min-height:44px;padding:3px 12px;font-size:15px;line-height:1.2}h1{font-size:44px}#title{padding-top:8px}#note{margin-top:4px;font-size:14px;padding:0 12px}}
 @media(max-height:480px) and (min-width:560px){body{height:100dvh;grid-template:auto minmax(0,1fr)/minmax(0,2fr) minmax(0,3fr)}header{grid-column:1/-1;padding-block:3px}#stage{margin:0 16px 10px 0}main{overflow-y:auto;width:100%;padding-block:4px 8px}.opts{grid-template-columns:minmax(0,1fr)}#say{font-size:15px;padding:6px 12px}}
@@ -168,7 +171,7 @@ dialog .go{color:#2b0d06}
 <header>
  <button id="home" hidden>יציאה</button>
  <div id="hud"><strong id="where">הותקלת</strong><span id="lives" role="img"></span><span id="score"></span></div>
- <button id="conf" aria-label="הגדרות"><svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.488.488 0 0 0-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.484.484 0 0 0-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6A3.6 3.6 0 1 1 12 8.4a3.6 3.6 0 0 1 0 7.2z"/></svg></button><button id="snd" aria-label="צליל" aria-pressed="true"><svg viewBox="0 0 32 24" width="32" height="24" aria-hidden="true"><path d="M3 8.5h5L15 3v18l-7-5.5H3z" fill="currentColor"/><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path class="son" d="M19 9q2.4 3 0 6M23 6q5 6 0 12M27 3.2q7 8.8 0 17.6"/><path class="soff" d="M20.5 8.5l7 7M27.5 8.5l-7 7"/></g></svg></button>
+ <button id="help" aria-label="הדרכה על המשחק" title="הדרכה"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M9.2 9.3a2.9 2.9 0 0 1 5.6.9c0 1.900-2.800 2.300-2.800 4"/><path d="M12 17.300v.01" stroke-width="2.600"/></svg></button><button id="conf" title="הגדרות" aria-label="הגדרות"><svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.488.488 0 0 0-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.484.484 0 0 0-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6A3.6 3.6 0 1 1 12 8.4a3.6 3.6 0 0 1 0 7.2z"/></svg></button><button id="snd" aria-label="צליל" aria-pressed="true"><svg viewBox="0 0 32 24" width="32" height="24" aria-hidden="true"><path d="M3 8.5h5L15 3v18l-7-5.5H3z" fill="currentColor"/><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path class="son" d="M19 9q2.4 3 0 6M23 6q5 6 0 12M27 3.2q7 8.8 0 17.6"/><path class="soff" d="M20.5 8.5l7 7M27.5 8.5l-7 7"/></g></svg></button>
  <div id="track"></div>
 </header>
 <div id="stage">
@@ -196,11 +199,13 @@ dialog .go{color:#2b0d06}
 </main>
 <dialog id="tour" aria-labelledby="tt"><div id="spot"></div><div id="tcard"><small id="tn"></small><h2 id="tt"></h2><p id="tb"></p>
  <div class="row"><button class="go" id="tnext"></button><button id="tback">הקודם</button><button id="tend">סיום ההדרכה</button></div></div></dialog>
+<dialog id="hi" aria-labelledby="hih"><h2 id="hih">פעם ראשונה כאן?</h2><p>רוצה הדרכה קצרה? נעבור יחד על המסך: איפה לוחצים, מה כל דבר עושה ואיך משחקים.</p>
+ <div class="row"><button class="go" id="hy">כן, בוא נתחיל</button><button id="hn">לא עכשיו</button></div><small>אפשר לפתוח את ההדרכה תמיד, בלחיצה על סימן השאלה למעלה.</small></dialog>
 <dialog id="how" aria-labelledby="hh"><h2 id="hh">הוספה למסך הבית</h2><p>המשחק יקבל אייקון ויעבוד כמו אפליקציה: במסך מלא, וגם בלי אינטרנט.</p>
  <div id="os" role="group" aria-label="סוג הטלפון"><button id="os-ios">אייפון</button><button id="os-and">אנדרואיד</button></div><button class="go" id="now" hidden>להוסיף עכשיו</button><div id="hb"></div>
  <div class="row"><small>אחרי ההוספה פותחים תמיד מהאייקון. השיא נשמר שם.</small><button class="go" id="hx">סגירה</button></div></dialog>
 <dialog id="cfg" aria-labelledby="ch"><h2 id="ch">הגדרות</h2><div id="sets"></div>
- <div class="rows"><button id="gear"></button><button id="help"><b>הדרכה</b><i aria-hidden="true">?</i></button><button id="eggs"></button><button id="inst2">איך מוסיפים למסך הבית</button><button id="again">לראות את הפתיח</button></div>
+ <div class="rows"><button id="gear"></button><button id="eggs"></button><button id="inst2">איך מוסיפים למסך הבית</button></div>
  <div class="row"><span></span><button class="go" id="cx">סגירה</button></div></dialog>
 <dialog id="dlg" aria-labelledby="dh"><h2 id="dh">תרגיל פרט: הסדר המלא</h2><div id="full"></div>
  <div class="row"><small>המשחק הוא לשינון בלבד. במטווח פועלים לפי המפקד והוראות הבטיחות.</small><button class="go" id="dx">סגירה</button></div></dialog>
@@ -509,7 +514,7 @@ function frame(t){
  S.kick*=Math.exp(-dt*14);S.flash-=dt;shake=Math.max(0,shake-dt*4);talk-=dt;
  for(const q of T)if(q.d)q.a+=(1.45-q.a)*(1-Math.exp(-dt*7));
  for(const f of fx){f.l-=dt;f.x+=f.vx*dt;f.y+=f.vy*dt;if(f.g)f.vy+=340*dt}fx=fx.filter(f=>f.l>0);
- const want=S.x-(W/SC)*(demo?.45:.38);camx+=(want-camx)*(calm?1:1-Math.exp(-dt*5));
+ const want=S.x-(W/SC)*(demo?.54:.38);camx+=(want-camx)*(calm?1:1-Math.exp(-dt*5));
  if(tm.on)tick(t);g.setTransform(cv.width/W||1,0,0,cv.height/H||1,0,0);g.globalAlpha=1;draw();bubble()}
 /* ===== בועות ===== */
 let who=0;
@@ -524,14 +529,14 @@ function stop(){tm.on=0;return Math.max(0,(tm.end-performance.now())/1000)}
 function tick(){if($('dlg').open){return}const l=(tm.end-performance.now())/1000,c=Math.ceil(l);$('bar').firstElementChild.style.width=Math.max(0,l/tm.len*100)+'%';$('bar').classList.toggle('low',l<=3);if(c!=tm.last){tm.last=c;$('clock').textContent=Math.max(0,c);if(c<=3&&c>0)tone(660,.08)}if(l<=0){tm.on=0;tm.cb()}}
 function place(i){const p=i?STEPS[i-1]:{x:0,p:L.p0||'low',m:L.m0};S.x=S.to=p.x;S.p=p.p;S.c={...P[p.p]};S.firing=S.slow=0;S.mag=p.m??1;S.mk=p.k||0;S.hand=S.zz=0;S.pr=null;C.x=p.x-78;if(!demo&&Math.abs(camx-S.x+(W/SC)*.38)>60)camx=S.x-(W/SC)*.38;resetT();if(L==LEVELS.prat)T.forEach((t,j)=>{if(i>(j<2?15:18))t.d=1,t.a=1.45})}
 function hud(){
- $('conf').hidden=!!G;
+ $('conf').hidden=$('help').hidden=!!G;
  const g=G,pl=g?.mode=='play';$('home').hidden=!g;$('lives').hidden=!pl;$('score').hidden=!(pl||g?.mode=='fix'||g?.mode=='judge');
  $('where').textContent=!g?(O.bests[key()]?`שיא אישי: ${O.bests[key()]}`:'הותקלת'):`${g.mode=='judge'?'מקרה':g.mode=='read'?'הוראה':'שלב'} ${g.k+1} מתוך ${g.q.length}`;
  $('track').innerHTML=g?g.q.map((_,j)=>`<i class="${g.res[j]===1?'ok':g.res[j]===0?'no':j==g.k?'now':''}"></i>`).join(''):'';if(!g)return;
  $('lives').innerHTML=[0,1,2].map(j=>`<i class="${j<g.lives?'':'off'}"></i>`).join('');$('lives').setAttribute('aria-label',`נותרו ${g.lives} פסילות`);
  $('score').textContent=g.score;}
 function view(v){document.body.classList.toggle('home',v=='menu');$('menu').hidden=v!='menu';$('game').hidden=v!='game';$('end').hidden=v!='end';$('title').hidden=v!='menu'}
-function home(){closeIntro();run++;tm.on=0;G=null;demo=true;S.firing=S.slow=0;place(0);say('');view('menu');sets();hud()}
+function home(){const was=intro;closeIntro();run++;tm.on=0;G=null;demo=true;S.firing=S.slow=0;place(0);say('');view('menu');sets();hud();if(was&&!O.toured)$('hi').showModal()}
 function start(mode,q){demo=false;$('ask').hidden=false;G={lvl:O.lvl,fast:O.sec==6,mode,q:q||[...Array(N).keys()],k:0,score:0,lives:3,combo:0,res:[],miss:[]};view('game');place(G.q[0]);camx=S.x-(W/SC)*.38;turn()}
 async function turn(){
  const my=++run,i=G.q[G.k],s=step(i);tm.on=0;hud();
@@ -683,11 +688,12 @@ const TOUR=[
  ['game','#lives','שלוש פסילות','כל טעות מורידה כדור. נגמרו? אפשר להמשיך מאותו שלב, והניקוד מתאפס.'],
  ['fire','#fire','יורים בדיוק כמה שצריך','בחלק מהפקודות יש גם ירי. לוחצים על "אש" כמספר הכדורים ומפסיקים.'],
  ['menu','#book','רשימת הפקודות','כל הפקודות של השלב שבחרת, לפי הסדר. טוב לחזרה מהירה.'],
- ['menu','#conf','הגדרות','כאן נמצאים יום או לילה, השניות לכל פקודה וההדרכה הזו. ב"הציוד שלי" יש לוקים שנפתחים אחרי 20 תשובות נכונות ועד 300.'],
+ ['menu','#conf','הגדרות','כאן בוחרים יום או לילה וכמה שניות יש לכל פקודה. ב"הציוד שלי" יש לוקים שנפתחים אחרי 20 תשובות נכונות ועד 300.'],
+ ['menu','#help','ההדרכה הזו','סימן השאלה פותח אותה שוב, בכל פעם שתרצה.'],
  ['menu','#snd','צליל','לחיצה אחת משתיקה, ועוד אחת מחזירה.'],
  ['menu','#mLearn','זהו, אתה מוכן','מתחילים בלימוד, וכשהסדר יושב בראש עוברים למשחק. בהצלחה!']];
 let ti=0,tlvl='',tat='';
-function tour(){tlvl=O.lvl;tat='menu';ti=0;$('tour').showModal();tourStep()}
+function tour(from=0){tlvl=O.lvl;tat='menu';ti=from;$('tour').showModal();tourStep()}
 function tourStep(){const [at,sel,h,b]=TOUR[ti];
  if(at!=tat){tat=at;if(at=='menu'){home();level(tlvl);sets()}else{if(at=='fire'||!G){level('prat');start('play');if(at=='fire'){G.k=5;run++;place(6);hud();trigger(5,step(5),run)}else{G.k=3;turn()}}stop();$('clock').textContent=at=='fire'?6:O.sec}}
  $('tn').textContent=`${ti+1} מתוך ${TOUR.length}`;$('tt').textContent=h;$('tb').textContent=b;$('tnext').textContent=ti?ti+1<TOUR.length?'הבא':'יאללה':'מתחילים';$('tback').hidden=!ti;$('tend').hidden=ti+1==TOUR.length;
@@ -697,8 +703,11 @@ function tourPlace(){if(!$('tour').open)return;const sel=TOUR[ti][1],e=sel&&docu
  e.scrollIntoView({block:'nearest'});const q=e.getBoundingClientRect(),m=7,H=c.offsetHeight;
  sp.style.cssText=`left:${q.left-m}px;top:${q.top-m}px;width:${q.width+m*2}px;height:${q.height+m*2}px`;
  c.style.top=Math.max(8,q.top-H-20>=8?q.top-H-20:Math.min(q.bottom+20,vh-H-8))+'px';c.style.left=Math.max(12,Math.min(vw-c.offsetWidth-12,q.left+q.width/2-c.offsetWidth/2))+'px'}
-function tourEnd(){O.toured=1;$('conf').className='';if($('tour').open)$('tour').close();tm.on=0;home();level(tlvl);sets();hud();save()}
-$('conf').className=O.toured?'':'new';$('help').onclick=()=>{$('cfg').close();tour()};$('tend').onclick=tourEnd;$('tnext').onclick=()=>{if(++ti<TOUR.length)tourStep();else tourEnd()};$('tback').onclick=()=>{ti--;tourStep()};
+function tourEnd(){O.toured=1;if($('tour').open)$('tour').close();tm.on=0;home();level(tlvl);sets();hud();save()}
+$('help').onclick=()=>tour();
+// כניסה ראשונה: שואלים פעם אחת אם רוצים הדרכה
+$('hi').addEventListener('close',()=>{O.toured=1;save()});$('hn').onclick=()=>$('hi').close();$('hy').onclick=()=>{$('hi').close();tour(1)};
+$('tend').onclick=tourEnd;$('tnext').onclick=()=>{if(++ti<TOUR.length)tourStep();else tourEnd()};$('tback').onclick=()=>{ti--;tourStep()};
 $('tour').addEventListener('cancel',e=>{e.preventDefault();tourEnd()});addEventListener('resize',tourPlace);
 /* ===== חיבורים ===== */
 for(const e of ['pointerdown','keydown'])addEventListener(e,wake,true);
@@ -712,7 +721,7 @@ $('eggs').onclick=()=>{$('cfg').close();$('dh').textContent='סודות המטו
 eggBtn();
 $('mLearn').onclick=()=>L.und?read():learn();$('mPlay').onclick=()=>L.und?judge():start('play');$('home').onclick=home;
 $('snd').onclick=()=>{O.snd=O.snd?0:1;save();$('snd').setAttribute('aria-pressed',!!O.snd);$('snd').title=O.snd?'להשתיק':'להפעיל צליל'};
-$('skip').onclick=home;$('again').onclick=()=>{$('cfg').close();openIntro()};
+$('skip').onclick=home;
 let held=0;const openDlg=()=>{held=performance.now();$('dlg').showModal();$('dlg').scrollTop=0};$('gear').onclick=()=>{$('cfg').close();openGear()};$('conf').onclick=()=>$('cfg').showModal();$('cx').onclick=()=>$('cfg').close();
 const openList=()=>{
  const R=[];if(L.und)STEPS.forEach((s,n)=>R.push([0,s.t+`<br><small>${s.e}</small>`,n+1+'.']));else STEPS.forEach(s=>R.push([com(s),s.dn?'ביום: "סריקה במבט לאחור". בלילה: "זמביה"':s.s+(s.f?` (${rounds(s)})`:'')]));
@@ -754,7 +763,7 @@ $('now').onclick=()=>{const a=ask;ask=null;$('how').close();a?.prompt()};
 $('hx').onclick=()=>$('how').close();
 navigator.storage?.persist?.().catch(()=>0);
 // עדכון לבד: בכל פתיחה וחזרה מהרקע בודקים אם יש גרסה חדשה. מרעננים רק בתפריט, לא באמצע משחק
-const VER='a61b233ead',sw=navigator.serviceWorker;
+const VER='b70ad6a101',sw=navigator.serviceWorker;
 if(sw){let reg,due=0;let had=!!sw.controller;
  const calm=()=>!document.hidden&&!$('menu').hidden&&$('intro').hidden&&!document.querySelector('dialog[open]');
  const apply=()=>{if(due&&calm()){due=0;location.reload()}};setInterval(apply,1000);
