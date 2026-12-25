@@ -292,6 +292,15 @@ const norm=x=>x.replace(/[^\u05d0-\u05ea0-9 +:]/g,'').replace(/ +/g,' ').trim();
 function pool(i){
  const s=step(i),ok=lab(s),seen=new Set([norm(ok)]),out=[],add=(v,k)=>{const q=norm(v);if(!seen.has(q)){seen.add(q);out.push([v,k])}};
  for(const [a,b] of SWAP)if(s.s.includes(a)&&!(a=='הסתער'&&s.s.includes('הסתערות')))for(const x of b)add(ok.replace(s.s,s.s.replace(a,x)),'w');
+ // שתי מילים שגויות יחד
+ const one=[];for(const [a,b] of SWAP)if(s.s.includes(a)&&!(a=='הסתער'&&s.s.includes('הסתערות')))one.push([a,b]);
+ one.forEach(([a,b],n)=>one.slice(n+1).forEach(([c,d])=>b.forEach(x=>d.forEach(y=>{const v=s.s.replace(a,x);if(v.includes(c))add(ok.replace(s.s,v.replace(c,y)),'w')}))));
+ // נוסח קצר: רק חלק מהפקודה. נוסח ארוך: הפקודה עם תוספת משורה אחרת, אף פעם לא מהשורה שלפניה או אחריה
+ const cut=x=>x.split(/ \+ |, /),bare=x=>x.replace(/[!.]+$/,''),who=ok.slice(0,ok.length-s.s.length),near=[i-1,i+1].filter(j=>j>=0&&j<N).flatMap(j=>cut(bare(step(j).s))).map(norm);
+ const mine=cut(s.s),J=s.s.includes(' + ')?' + ':', '; // "+" רק כשהוא גם בתשובה הנכונה, כדי שלא יסגיר
+ if(mine.length>1){mine.forEach(x=>add(who+x,'p'));if(mine.length>2)mine.forEach((_,n)=>add(who+mine.filter((_,m)=>m!=n).join(J),'p'))}
+ for(let j=0;j<N;j++)if(Math.abs(j-i)>1)for(const x of cut(bare(step(j).s))){if(near.includes(norm(x))||norm(s.s).includes(norm(x))||x.includes('?'))continue;
+  const v=bare(s.s)+J+x,z=x+J+bare(s.s);if(v.length<=62){add(who+v,'l');add(who+z,'l')}if(mine.length>1)add(who+mine[0]+J+x,'l')}
  if(L.who)for(const b of s.bad)add(b,'o');
  if(L.who)add(`${s.by?WHO['צ']:WHO['מ']}: ${s.s}`,'w');
  const pr=i?norm(lab(step(i-1))):'';for(let j=Math.max(0,i-5);j<Math.min(N,i+6);j++){const v=lab(step(j));if(norm(v)!=pr)add(v,'o')}
@@ -299,9 +308,10 @@ function pool(i){
 // בוחרים שגויות שלא הופיעו לאחרונה בשאלה הזו: לפחות ניסוח שגוי אחד ולפחות שורה אחת מהמקום הלא נכון
 function wrongs(i){
  const k=key()+i,old=O.seen[k]||[],age=v=>old.indexOf(v),P=shuf(pool(i)).sort((a,b)=>age(a[0])-age(b[0])),pick=[];
- const take=f=>{const x=P.find(q=>f(q)&&!pick.includes(q));if(x)pick.push(x)};
- take(q=>q[1]=='w');take(q=>q[1]=='o');while(pick.length<3&&pick.length<P.length)take(()=>1);
- const v=pick.map(q=>q[0]);O.seen={...O.seen,[k]:[...old.filter(x=>!v.includes(x)),...v].slice(-Math.max(3,P.length-3))};save();return v}
+ const last=old.slice(-3),take=f=>{const x=P.find(q=>f(q)&&!pick.includes(q)&&!last.includes(q[0]));if(x)pick.push(x)};
+ take(q=>q[1]=='w');take(q=>q[1]=='o');const z=shuf(['w','p','l','l'])[0];take(q=>q[1]==z);for(let n=0;n<3&&pick.length<3;n++)take(()=>1);
+ for(const q of P)if(pick.length<3&&!pick.includes(q))pick.push(q);
+ const v=pick.map(q=>q[0]);O.seen={...O.seen,[k]:[...old.filter(x=>!v.includes(x)),...v].slice(-Math.max(3,Math.min(40,P.length-3)))};save();return v}
 const rounds=s=>s.f?`ירי של ${s.f==1?'כדור 1':s.f+' כדורים'+(s.line?' עד קו חדל':'')}`:'';
 /* ===== הגדרות ===== */
 let O={sky:'day',sec:10,snd:1,hits:0,look:-1,best:0,bests:{},eggs:{},done:{},seen:{},lvl:'prat'};
@@ -772,7 +782,7 @@ $('now').onclick=()=>{const a=ask;ask=null;$('how').close();a?.prompt()};
 $('hx').onclick=()=>$('how').close();
 navigator.storage?.persist?.().catch(()=>0);
 // עדכון לבד: בכל פתיחה וחזרה מהרקע בודקים אם יש גרסה חדשה. מרעננים רק בתפריט, לא באמצע משחק
-const VER='c23061aee0',sw=navigator.serviceWorker;
+const VER='3f50c51bc9',sw=navigator.serviceWorker;
 if(sw){let reg,due=0;let had=!!sw.controller;
  const calm=()=>!document.hidden&&!$('menu').hidden&&$('intro').hidden&&!document.querySelector('dialog[open]');
  const apply=()=>{if(due&&calm()){due=0;location.reload()}};setInterval(apply,1000);
