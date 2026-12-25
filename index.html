@@ -21,9 +21,10 @@
 @font-face{font-family:Karantina;src:url(fonts/karantina-latin.woff2) format('woff2');font-weight:700;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-200B,U+2011-206F,U+20AC,U+2122}
 #inst{align-self:center;margin-top:auto;background:none;color:var(--soft);font-size:14px;padding:0 12px}
 /* מסך מלא באייפון: לא להיכנס מתחת למצלמה ולפס התחתון */
-:root{--safe:calc(env(safe-area-inset-top) + env(safe-area-inset-bottom))}
+:root{--safe:calc(var(--top) + env(safe-area-inset-bottom));--top:calc(env(safe-area-inset-top)*1.45);--bot:env(safe-area-inset-bottom)}
 body:has(#inst:not([hidden])){--menu:414px}
-body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+/* iOS מטשטש רצועה מתחת לשעון, אז מתחילים קצת נמוך ממנה */
+body{padding:var(--top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
 #how p{border:0;padding:0;margin:0 0 10px}#os{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:12px;background:#f0dcc2;margin-bottom:12px}#os button{background:none;font-weight:600}#os [aria-pressed=true]{background:var(--deep);color:#fff;font-weight:800}#now{width:100%;margin-bottom:8px}#how svg{width:22px;height:22px;vertical-align:-5px}
 #how ol{margin:0;padding-inline-start:1.3em}#how li{margin:8px 0}
 </style>
@@ -31,7 +32,11 @@ body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-i
 :root{color-scheme:dark;--deck:#2b1719;--deck2:#432427;--line:#6b3f3f;--ink:#fff3e0;--soft:#e2bfa6;--hot:#e0764a;--deep:#9c4a27;--pad:max(16px,calc(50vw - 560px));--ok:#7fd6a0;--sand:#f2cf96}
 *{box-sizing:border-box;min-width:0}
 html{height:100%}
-body{margin:0;min-height:100dvh;height:100dvh;background:var(--deck);color:var(--ink);font:17px/1.4 Heebo,Arial,sans-serif;display:grid;grid-template-rows:auto minmax(170px,1fr) auto;overflow-x:clip}
+body{margin:0;min-height:100dvh;height:100dvh;background:var(--deck);color:var(--ink);font:17px/1.4 Heebo,Arial,sans-serif;display:grid;grid-template-rows:auto minmax(120px,1fr) minmax(0,auto);overflow-x:clip}
+/* מחוץ לתפריט הדף עצמו לא זז: אם התוכן ארוך, רק החלק התחתון נגלל */
+body:not(.home){overflow:hidden}body:not(.home)>main{overflow-y:auto;overscroll-behavior:contain}
+.opts:has(+#fb:not([hidden])) button:not(.right):not(.wrong){display:none}
+#end .row{position:sticky;bottom:-16px;background:var(--deck);padding:10px 0 16px;margin-bottom:-16px}
 button{font:inherit;color:inherit;cursor:pointer;border:0;min-height:44px;border-radius:10px;touch-action:manipulation}
 button:focus-visible,summary:focus-visible{outline:3px solid #fff;outline-offset:2px}
 [hidden]{display:none!important}
@@ -147,23 +152,26 @@ fieldset button[aria-pressed=true]{background:var(--sand);color:#2b1719;font-wei
 #end h2{font:700 46px/1 Karantina,Heebo,sans-serif;margin:0 0 4px}
 #end p{margin:0 0 10px}
 #end ul{margin:0 0 12px;padding:0 20px 0 0}
-dialog{border:0;border-radius:16px;background:#fffaf0;color:#2b1719;width:min(700px,94vw);max-height:88vh;padding:20px}
+dialog{border:0;border-radius:16px;background:#fffaf0;color:#2b1719;width:min(700px,94vw);max-height:calc(100dvh - var(--safe,0px) - 24px);top:var(--top,0px);bottom:var(--bot,0px);padding:20px}
 dialog::backdrop{background:#170b0ccc}
 dialog h2{font:700 44px/1 Karantina,Heebo,sans-serif;margin:0 0 10px}
 dialog p{margin:0;padding:7px 0;border-bottom:1px solid #e6cdb2}
 dialog p small{font-size:15px;color:#6b4a3c}dialog p b{color:var(--deep)}dialog p.c{background:#f8e2c9;margin-inline:-20px;padding-inline:20px}
 dialog .row{margin-top:14px;justify-content:space-between}
+dialog:not(#tour):not(#hi) .row{position:sticky;bottom:-20px;background:#fffaf0;margin:10px -20px -20px;padding:10px 20px 20px}
 dialog .go{color:#2b0d06}
-@media(max-width:620px){#looks{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(max-width:620px){#looks{gap:6px}#looks button{font-size:14px;padding:0 3px 8px}#looks small{font-size:12px;line-height:1.2}
  .opts{grid-template-columns:minmax(0,1fr);gap:7px}.opts button{min-height:48px;padding:5px 12px;font-size:16px}
  h1{font-size:58px}
  header{gap:8px}header button{padding:0 10px}
 }
 /* תפריט: הציור נמוך יותר, והכפתורים נושמים מעל הסרגל של Safari */
 @media(min-height:481px),(max-width:559px){body.home:not(.intro){height:auto;align-content:center;grid-template-rows:auto clamp(150px,calc(100dvh - var(--menu,381px) - var(--safe,0px)),min(46dvh,460px)) auto}body.home header{padding-block:10px}}
+.opts kbd:empty{display:none}
+@media(max-height:660px){#body:has(#ls .opts) #chs{display:none}#body:has(#ls .opts) #stg{margin:4px 0}#body:has(#ls .opts) #lq{margin:4px 0}#ls .opts{gap:5px}#ls .opts button{min-height:42px;padding:2px 10px;font-size:15px;line-height:1.15}#looks canvas{aspect-ratio:1.25;object-fit:contain}}
 /* מסך נמוך: בטלפון לרוחב הסצנה בצד והתשובות לידה, כדי שהכול ייראה בלי גלילה */
-@media(max-height:600px){#ask #clock{font-size:36px}#ask b{font-size:16px}body{grid-template-rows:auto minmax(130px,1fr) auto}#ask{padding:3px 0}.opts{gap:6px}.opts button{min-height:44px;padding:3px 12px;font-size:15px;line-height:1.2}h1{font-size:44px}#title{padding-top:8px}#note{margin-top:4px;font-size:14px;padding:0 12px}}
-@media(max-height:480px) and (min-width:560px){body{height:100dvh;grid-template:auto minmax(0,1fr)/minmax(0,2fr) minmax(0,3fr)}header{grid-column:1/-1;padding-block:3px}#stage{margin:0 16px 10px 0}main{overflow-y:auto;width:100%;padding-block:4px 8px}.opts{grid-template-columns:minmax(0,1fr)}#say{font-size:15px;padding:6px 12px}}
+@media(max-height:600px){#ask #clock{font-size:36px}#ask b{font-size:16px}body{grid-template-rows:auto minmax(100px,1fr) minmax(0,auto)}#book2{display:none}#ask{padding:3px 0}.opts{gap:6px}.opts button{min-height:44px;padding:3px 12px;font-size:15px;line-height:1.2}h1{font-size:44px}#title{padding-top:8px}#note{margin-top:4px;font-size:14px;padding:0 12px}}
+@media(max-height:480px) and (min-width:560px){body{height:100dvh;grid-template:auto minmax(0,1fr)/minmax(0,2fr) minmax(0,3fr)}header{grid-column:1/-1;padding-block:3px}#stage{margin:0 16px 10px 0}#ls .opts{grid-template-columns:repeat(2,minmax(0,1fr))}main{overflow-y:auto;width:100%;padding-block:4px 8px}.opts{grid-template-columns:minmax(0,1fr)}#say{font-size:15px;padding:6px 12px}}
 @media(prefers-reduced-motion:reduce){#pop.go{animation-timing-function:step-end}}
 </style>
 </head>
@@ -322,7 +330,7 @@ const top=()=>LOOKS.filter(l=>O.hits>=l[2]).length-1,look=()=>O.look<0?top():Mat
 function gearBtn(){$('gear').innerHTML=`<b>הציוד שלי</b><small>${LOOKS[look()][0]}</small>`}
 function countHit(){const a=top();O.hits++;if(top()>a){O.look=-1;const l=LOOKS[top()];setTimeout(()=>{toast(`לוק חדש: ${l[0]}! ${l[1]}`);confetti();[392,523,659,784].forEach((f,i)=>tone(f,.18,'triangle',.13,i*.1))},700)}save();gearBtn()}
 function openGear(){const n=LOOKS[top()+1],f=$('full');$('dh').textContent='הציוד שלי';
- f.innerHTML=`<p>${n?`${O.hits} מתוך ${n[2]} תשובות נכונות ללוק הבא: ${n[0]}`:`${O.hits} תשובות נכונות. פתחת הכול, לוחם על!`}</p><div id="meter"><i style="width:${n?Math.round(O.hits/n[2]*100):100}%"></i></div><div id="looks">${LOOKS.map((l,i)=>`<button id="k${i}" ${O.hits<l[2]?'disabled':''} aria-pressed="${look()==i}"><canvas width="280" height="280"></canvas><b>${l[0]}</b><small>${O.hits<l[2]?`נפתח אחרי ${l[2]} תשובות נכונות`:l[1]}</small></button>`).join('')}</div>`;
+ f.innerHTML=`<p>${n?`${O.hits} מתוך ${n[2]} תשובות נכונות ללוק הבא: ${n[0]}`:`${O.hits} תשובות נכונות. פתחת הכול, לוחם על!`}</p><div id="meter"><i style="width:${n?Math.round(O.hits/n[2]*100):100}%"></i></div><div id="looks">${LOOKS.map((l,i)=>`<button id="k${i}" ${O.hits<l[2]?'disabled':''} aria-pressed="${look()==i}"><canvas width="280" height="280"></canvas><b>${l[0]}</b><small>${O.hits<l[2]?`אחרי ${l[2]} תשובות נכונות`:l[1]}</small></button>`).join('')}</div>`;
  LOOKS.forEach((l,i)=>{const b=$('k'+i),x=b.firstChild.getContext('2d'),q=[S.mag,S.hand,S.p];x.scale(2,2);x.translate(52,132);x.scale(.98,.98);S.mag=1;S.hand=0;S.p='low';man(x,{...P.low,ga:.25},{gun:1,look:i});[S.mag,S.hand,S.p]=q;if(O.hits<l[2]){x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation='source-in';x.fillStyle='#8f6a55';x.fillRect(0,0,280,280)}
   b.onclick=()=>{O.look=i;save();gearBtn();LOOKS.forEach((_,j)=>$('k'+j).setAttribute('aria-pressed',j==i))}});openDlg()}
 /* ===== צליל ===== */
@@ -514,20 +522,20 @@ function frame(t){
  S.kick*=Math.exp(-dt*14);S.flash-=dt;shake=Math.max(0,shake-dt*4);talk-=dt;
  for(const q of T)if(q.d)q.a+=(1.45-q.a)*(1-Math.exp(-dt*7));
  for(const f of fx){f.l-=dt;f.x+=f.vx*dt;f.y+=f.vy*dt;if(f.g)f.vy+=340*dt}fx=fx.filter(f=>f.l>0);
- const want=S.x-(W/SC)*(demo?.54:.38);camx+=(want-camx)*(calm?1:1-Math.exp(-dt*5));
+ const want=S.x-(W/SC)*(demo?.54:CAM);camx+=(want-camx)*(calm?1:1-Math.exp(-dt*5));
  if(tm.on)tick(t);g.setTransform(cv.width/W||1,0,0,cv.height/H||1,0,0);g.globalAlpha=1;draw();bubble()}
 /* ===== בועות ===== */
 let who=0;
 function say(txt,cmd,sub){const b=$('say');who=cmd?C:S;b.hidden=!txt;b.className=cmd?'cmd':'';b.textContent='';const s=document.createElement('small');s.textContent=cmd?'המפק"ץ':'צוער 1';b.append(s,txt||'');if(sub){const e=document.createElement('small');e.textContent=sub;b.append(e)}if(cmd)talk=1.6}
 function bubble(){const b=$('say');if(b.hidden)return;const x=(who.x-camx+(who.c.h<18?42:4))*SC,w=b.offsetWidth,l=Math.max(10,Math.min(W-w-10,x-w*.4));b.style.left=l+'px';b.style.top=intro?Math.max(H*.1,GY-(who.c.h+72)*SC-b.offsetHeight-12)+'px':'';b.style.setProperty('--t',Math.max(12,Math.min(w-34,x-l-10))+'px')}
 /* ===== מהלך המשחק ===== */
-const GHOST=350;let G=null,run=0;const tm={on:0,end:0,len:10,cb:null,last:0};
+const GHOST=350,CAM=.46;let G=null,run=0;const tm={on:0,end:0,len:10,cb:null,last:0};
 const wait=ms=>new Promise(r=>setTimeout(r,ms)),still=async()=>{await wait(150);while(S.run)await wait(60)};
 const shuf=a=>a.map(v=>[Math.random(),v]).sort((a,b)=>a[0]-b[0]).map(v=>v[1]);
 function clock(sec,cb){tm.len=sec;tm.end=performance.now()+sec*1000;tm.cb=cb;tm.on=1;tm.last=0;$('bar').hidden=$('clock').hidden=false}
 function stop(){tm.on=0;return Math.max(0,(tm.end-performance.now())/1000)}
 function tick(){if($('dlg').open){return}const l=(tm.end-performance.now())/1000,c=Math.ceil(l);$('bar').firstElementChild.style.width=Math.max(0,l/tm.len*100)+'%';$('bar').classList.toggle('low',l<=3);if(c!=tm.last){tm.last=c;$('clock').textContent=Math.max(0,c);if(c<=3&&c>0)tone(660,.08)}if(l<=0){tm.on=0;tm.cb()}}
-function place(i){const p=i?STEPS[i-1]:{x:0,p:L.p0||'low',m:L.m0};S.x=S.to=p.x;S.p=p.p;S.c={...P[p.p]};S.firing=S.slow=0;S.mag=p.m??1;S.mk=p.k||0;S.hand=S.zz=0;S.pr=null;C.x=p.x-78;if(!demo&&Math.abs(camx-S.x+(W/SC)*.38)>60)camx=S.x-(W/SC)*.38;resetT();if(L==LEVELS.prat)T.forEach((t,j)=>{if(i>(j<2?15:18))t.d=1,t.a=1.45})}
+function place(i){const p=i?STEPS[i-1]:{x:0,p:L.p0||'low',m:L.m0};S.x=S.to=p.x;S.p=p.p;S.c={...P[p.p]};S.firing=S.slow=0;S.mag=p.m??1;S.mk=p.k||0;S.hand=S.zz=0;S.pr=null;C.x=p.x-78;if(!demo&&Math.abs(camx-S.x+(W/SC)*CAM)>60)camx=S.x-(W/SC)*CAM;resetT();if(L==LEVELS.prat)T.forEach((t,j)=>{if(i>(j<2?15:18))t.d=1,t.a=1.45})}
 function hud(){
  $('conf').hidden=$('help').hidden=!!G;
  const g=G,pl=g?.mode=='play';$('home').hidden=!g;$('lives').hidden=!pl;$('score').hidden=!(pl||g?.mode=='fix'||g?.mode=='judge');
@@ -537,7 +545,7 @@ function hud(){
  $('score').textContent=g.score;}
 function view(v){document.body.classList.toggle('home',v=='menu');$('menu').hidden=v!='menu';$('game').hidden=v!='game';$('end').hidden=v!='end';$('title').hidden=v!='menu'}
 function home(){const was=intro;closeIntro();run++;tm.on=0;G=null;demo=true;S.firing=S.slow=0;place(0);say('');view('menu');sets();hud();if(was&&!O.toured)$('hi').showModal()}
-function start(mode,q){demo=false;$('ask').hidden=false;G={lvl:O.lvl,fast:O.sec==6,mode,q:q||[...Array(N).keys()],k:0,score:0,lives:3,combo:0,res:[],miss:[]};view('game');place(G.q[0]);camx=S.x-(W/SC)*.38;turn()}
+function start(mode,q){demo=false;$('ask').hidden=false;G={lvl:O.lvl,fast:O.sec==6,mode,q:q||[...Array(N).keys()],k:0,score:0,lives:3,combo:0,res:[],miss:[]};view('game');place(G.q[0]);camx=S.x-(W/SC)*CAM;turn()}
 async function turn(){
  const my=++run,i=G.q[G.k],s=step(i);tm.on=0;hud();
  if(G.k&&G.q[G.k-1]!=i-1)place(i);
@@ -582,7 +590,7 @@ function next(){if(G.k+1>=G.q.length)return finale();G.k++;turn()}
 function chapters(){let a=0;const all=L.ch.map(([n,l])=>{const o={n,q:Array.from({length:l},(_,j)=>a+j)};a+=l;return o});all.push({n:'הכול ברצף',q:[...Array(N).keys()],full:1});return all}
 const STG=c=>chapters()[c??G.ch].full?[['say','בעל פה מההתחלה עד הסוף']]:[['watch','צפייה'],['order','סידור'],['say','בעל פה']];
 const isDone=c=>(O.done[key()]||[]).includes(c);
-function learn(){demo=false;const c=chapters().findIndex((_,j)=>!isDone(j));G={lvl:O.lvl,mode:'learn',ch:Math.max(0,c),stage:'watch',q:[],k:0,res:[],miss:[],score:0,lives:3,combo:0};view('game');chapter(G.ch);camx=S.x-(W/SC)*.38}
+function learn(){demo=false;const c=chapters().findIndex((_,j)=>!isDone(j));G={lvl:O.lvl,mode:'learn',ch:Math.max(0,c),stage:'watch',q:[],k:0,res:[],miss:[],score:0,lives:3,combo:0};view('game');chapter(G.ch);camx=S.x-(W/SC)*CAM}
 function chapter(c,stage=STG(c)[0][0]){
  const my=++run,C=chapters(),q=C[c].q;tm.on=0;S.firing=0;Object.assign(G,{ch:c,stage,q,k:0,res:[]});say('');place(q[0]);
  $('bar').hidden=$('clock').hidden=true;$('ask').hidden=true;
@@ -606,6 +614,7 @@ function watch(my){
  $('do').focus({preventScroll:true})}
 // שלב 2: מרכיבים את הסדר, בלי טיימר
 function order(my){
+ $('book2').hidden=true;
  const o=shuf(G.q.map(v=>lab(step(v))+(step(v).f?` (${rounds(step(v))})`:'')));let bad=0;
  $('ls').innerHTML='<p id="lq"></p><div class="opts">'+o.map((_,j)=>`<button id="o${j}"><kbd></kbd><span></span></button>`).join('')+'</div>';
  const ask=()=>text('lq',G.k?bad>1?`רמז: ${step(G.q[G.k]).h}`:'ומה אחריה?':'לחץ על הפקודות לפי הסדר. מה הראשונה בפרק?');ask();
@@ -763,7 +772,7 @@ $('now').onclick=()=>{const a=ask;ask=null;$('how').close();a?.prompt()};
 $('hx').onclick=()=>$('how').close();
 navigator.storage?.persist?.().catch(()=>0);
 // עדכון לבד: בכל פתיחה וחזרה מהרקע בודקים אם יש גרסה חדשה. מרעננים רק בתפריט, לא באמצע משחק
-const VER='b70ad6a101',sw=navigator.serviceWorker;
+const VER='c23061aee0',sw=navigator.serviceWorker;
 if(sw){let reg,due=0;let had=!!sw.controller;
  const calm=()=>!document.hidden&&!$('menu').hidden&&$('intro').hidden&&!document.querySelector('dialog[open]');
  const apply=()=>{if(due&&calm()){due=0;location.reload()}};setInterval(apply,1000);
