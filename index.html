@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <title>הותקלת</title>
 <meta name="claude:search" content="הותקלת: משחק וידאו בעברית לשינון תרגיל פרט, פקודות טעינת נשק ופקודות פריקה ובדיקה. חייל מצויר מתקדם במטווח מדברי, והשחקן בוחר את הפקודה הבאה תוך 10 שניות ויורה את מספר הכדורים הנכון. יש לימוד בפרקים (צפייה, סידור, בעל פה) ומשחק עם שלוש פסילות, ביום ובלילה, וגם סודות נסתרים (easter eggs). Hebrew side-scrolling quiz game, infantry drill trainer.">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#2b1719">
 <meta name="mobile-web-app-capable" content="yes">
@@ -20,6 +20,9 @@
 @font-face{font-family:Karantina;src:url(fonts/karantina-hebrew.woff2) format('woff2');font-weight:700;font-display:swap;unicode-range:U+0307-0308,U+0590-05FF,U+200C-2010,U+20AA,U+25CC,U+FB1D-FB4F}
 @font-face{font-family:Karantina;src:url(fonts/karantina-latin.woff2) format('woff2');font-weight:700;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-200B,U+2011-206F,U+20AC,U+2122}
 #inst{display:block;width:100%;margin-top:8px;background:var(--sand);color:#2b1719;font-weight:800}
+/* מסך מלא באייפון: לא להיכנס מתחת למצלמה ולפס התחתון */
+body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+#how p{border:0;padding:0;margin:0 0 10px}#os{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:12px;background:#f0dcc2;margin-bottom:12px}#os button{background:none;font-weight:600}#os [aria-pressed=true]{background:#a3341a;color:#fff;font-weight:800}#now{width:100%;margin-bottom:8px}#how svg{width:22px;height:22px;vertical-align:-5px}
 #how ol{margin:0;padding-inline-start:1.3em}#how li{margin:8px 0}
 </style>
 <style>
@@ -181,7 +184,7 @@ dialog .go{color:#2b0d06}
    <button id="mLearn"><b>לימוד</b><span id="tLearn">צופים, מסדרים ואומרים בעל פה</span></button>
    <button id="mPlay"><b>משחק</b><span id="tPlay">טיימר, ניקוד ושלוש פסילות</span></button>
   </div>
-  <button id="inst" hidden>להתקין כאפליקציה בטלפון</button>
+  <button id="inst" hidden>להוסיף למסך הבית כאפליקציה</button>
   <div class="tools"><button id="book"></button><button id="gear"></button><button id="conf"></button></div>
  </div>
  <div id="game" hidden>
@@ -193,10 +196,11 @@ dialog .go{color:#2b0d06}
 </main>
 <dialog id="tour" aria-labelledby="tt"><div id="spot"></div><div id="tcard"><small id="tn"></small><h2 id="tt"></h2><p id="tb"></p>
  <div class="row"><button class="go" id="tnext"></button><button id="tback">הקודם</button><button id="tend">סיום ההדרכה</button></div></div></dialog>
-<dialog id="how" aria-labelledby="hh"><h2 id="hh">מתקינים בטלפון</h2><div id="hb"></div>
- <div class="row"><small>אחרי ההתקנה פותחים תמיד מהאייקון. השיא נשמר שם.</small><button class="go" id="hx">סגירה</button></div></dialog>
+<dialog id="how" aria-labelledby="hh"><h2 id="hh">הוספה למסך הבית</h2><p>המשחק יקבל אייקון ויעבוד כמו אפליקציה: במסך מלא, וגם בלי אינטרנט.</p>
+ <div id="os" role="group" aria-label="סוג הטלפון"><button id="os-ios">אייפון</button><button id="os-and">אנדרואיד</button></div><button class="go" id="now" hidden>להוסיף עכשיו</button><div id="hb"></div>
+ <div class="row"><small>אחרי ההוספה פותחים תמיד מהאייקון. השיא נשמר שם.</small><button class="go" id="hx">סגירה</button></div></dialog>
 <dialog id="cfg" aria-labelledby="ch"><h2 id="ch">הגדרות</h2><div id="sets"></div>
- <div class="links"><button id="eggs"></button><button id="again">לראות את הפתיח</button></div>
+ <div class="links"><button id="eggs"></button><button id="inst2">איך מוסיפים למסך הבית</button><button id="again">לראות את הפתיח</button></div>
  <div class="row"><span></span><button class="go" id="cx">סגירה</button></div></dialog>
 <dialog id="dlg" aria-labelledby="dh"><h2 id="dh">תרגיל פרט: הסדר המלא</h2><div id="full"></div>
  <div class="row"><small>המשחק הוא לשינון בלבד. במטווח פועלים לפי המפקד והוראות הבטיחות.</small><button class="go" id="dx">סגירה</button></div></dialog>
@@ -740,12 +744,25 @@ const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||navigator.platform=='Mac
 $('inst').hidden=!!inApp;
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();ask=e});
 addEventListener('appinstalled',()=>$('inst').hidden=true);
-$('inst').onclick=async()=>{if(ask){const a=ask;ask=null;a.prompt();return}
- $('hb').innerHTML=ios?'<ol><li>פותחים את הקישור ב־<b>Safari</b>.</li><li>לוחצים על כפתור השיתוף (ריבוע עם חץ למעלה). אם הוא לא מופיע, לוחצים קודם על שלוש הנקודות.</li><li>בוחרים <b>הוספה למסך הבית</b>, או <b>Add to Home Screen</b>.</li><li>לוחצים <b>הוספה</b>.</li></ol>'
- :'<ol><li>פותחים את הקישור ב־<b>Chrome</b>.</li><li>לוחצים על שלוש הנקודות למעלה.</li><li>בוחרים <b>הוספה למסך הבית</b> או <b>התקנת האפליקציה</b>.</li></ol>';$('how').showModal()};
+const share='<svg viewBox="0 0 24 24" fill="none" stroke="#1769d2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M8 6.5 12 3l4 3.5M8 10H5v11h14V10h-3"/></svg>',dots='<svg viewBox="0 0 24 24" fill="#2b1719" aria-hidden="true"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>';
+const GUIDE={ios:['פותחים את הקישור ב־<b>Safari</b>.',`לוחצים על כפתור השיתוף ${share}. אם הוא לא מופיע, לוחצים קודם על שלוש הנקודות.`,'גוללים ובוחרים <b>הוספה למסך הבית</b> (Add to Home Screen).','לוחצים <b>הוספה</b>. האייקון של הותקלת מופיע במסך הבית.'],
+ and:['פותחים את הקישור ב־<b>Chrome</b>.',`לוחצים על שלוש הנקודות ${dots} למעלה.`,'בוחרים <b>הוספה למסך הבית</b> (Add to Home screen) או <b>התקנת האפליקציה</b>.','מאשרים. האייקון של הותקלת מופיע במסך הבית.']};
+const guide=o=>{for(const k in GUIDE)$('os-'+k).setAttribute('aria-pressed',k==o);$('hb').innerHTML='<ol>'+GUIDE[o].map(s=>`<li>${s}</li>`).join('')+'</ol>';$('now').hidden=!(ask&&o=='and')};
+for(const k in GUIDE)$('os-'+k).onclick=()=>guide(k);
+$('inst').onclick=$('inst2').onclick=()=>{$('cfg').close();guide(ios?'ios':'and');$('how').showModal();$('how').scrollTop=0};
+$('now').onclick=()=>{const a=ask;ask=null;$('how').close();a?.prompt()};
 $('hx').onclick=()=>$('how').close();
 navigator.storage?.persist?.().catch(()=>0);
-if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>0);
+// עדכון לבד: בכל פתיחה וחזרה מהרקע בודקים אם יש גרסה חדשה. מרעננים רק בתפריט, לא באמצע משחק
+const VER='f9018440be',sw=navigator.serviceWorker;
+if(sw){let reg,due=0;let had=!!sw.controller;
+ const calm=()=>!document.hidden&&!$('menu').hidden&&$('intro').hidden&&!document.querySelector('dialog[open]');
+ const apply=()=>{if(due&&calm()){due=0;location.reload()}};setInterval(apply,1000);
+ const check=()=>{if(!document.hidden)reg?.update().catch(()=>0)};
+ sw.addEventListener('message',e=>{if(e.data?.ver)due=e.data.ver!=VER});
+ sw.addEventListener('controllerchange',()=>{if(had)sw.controller?.postMessage('ver');had=true});
+ sw.register('sw.js',{updateViaCache:'none'}).then(x=>{reg=x;check()}).catch(()=>0);
+ document.addEventListener('visibilitychange',check);addEventListener('pageshow',e=>{if(e.persisted)check()});addEventListener('online',check)}
 }
 </script>
 </body>
