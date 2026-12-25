@@ -78,7 +78,7 @@ h1{font:700 clamp(58px,12vh,118px)/.85 Karantina,Heebo,sans-serif;margin:0}
 .lnk{align-self:center;background:none;color:var(--sand);padding:0 12px;font-size:16px;text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:1px}
 .rows button{display:flex;width:100%;justify-content:space-between;align-items:center;background:none;border-radius:0;border-bottom:1px solid #e6cdb2;padding:0;color:#2b1719;min-height:48px}.rows b{font-weight:400}.rows small{font-size:15px;color:#7d3a1f}.rows i{font-style:normal;font-weight:800;width:26px;height:26px;border-radius:50%;background:var(--deep);color:#fff;line-height:26px;text-align:center}
 #conf,#help{display:grid;place-items:center}
-#hi{max-width:400px}#hi p{border:0;padding:0;margin:0}#hi .row{justify-content:flex-start}#hi #hn{background:none;color:#7d3a1f;font-weight:600}#hi small{display:block;margin-top:14px;color:#6b4a3c}
+#hi{max-width:400px}#hi p{border:0;padding:0;margin:0}#hi .row{justify-content:flex-start}#hi #hn{background:none;color:#7d3a1f;font-weight:600}#hi #hx0{display:block;width:100%;margin-top:12px;padding:10px 0 0;min-height:44px;background:none;border:0;border-top:1px solid #e6d5bd;border-radius:0;box-shadow:none;color:#6b4a3c;font-size:15px;font-weight:400;text-decoration:underline;text-underline-offset:4px}#hi small{display:block;margin-top:14px;color:#6b4a3c}
 #tour{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;padding:0;margin:0;background:none;border-radius:0;overflow:hidden}#tour::backdrop{background:none}
 #spot{position:absolute;border-radius:14px;box-shadow:0 0 0 3px var(--hot),0 0 0 200vmax #170b0cd0;transition:all .25s}
 #tcard{position:absolute;width:min(430px,calc(100% - 24px));padding:16px 18px;border-radius:16px;background:#fffaf0;color:#2b1719}
@@ -207,8 +207,8 @@ dialog .go{color:#2b0d06}
 </main>
 <dialog id="tour" aria-labelledby="tt"><div id="spot"></div><div id="tcard"><small id="tn"></small><h2 id="tt"></h2><p id="tb"></p>
  <div class="row"><button class="go" id="tnext"></button><button id="tback">הקודם</button><button id="tend">סיום ההדרכה</button></div></div></dialog>
-<dialog id="hi" aria-labelledby="hih"><h2 id="hih">פעם ראשונה כאן?</h2><p>רוצה הדרכה קצרה? נעבור יחד על המסך: איפה לוחצים, מה כל דבר עושה ואיך משחקים.</p>
- <div class="row"><button class="go" id="hy">כן, בוא נתחיל</button><button id="hn">לא עכשיו</button></div><small>אפשר לפתוח את ההדרכה תמיד, בלחיצה על סימן השאלה למעלה.</small></dialog>
+<dialog id="hi" aria-labelledby="hih"><h2 id="hih">פעם ראשונה כאן?</h2><p>בוא נתחיל בהדרכה קצרה. נעבור יחד על המסך: איפה לוחצים, מה כל דבר עושה ואיך משחקים.</p>
+ <div class="row"><button class="go" id="hy">בוא נתחיל</button><button id="hn">לא עכשיו</button></div><small>ההדרכה נמצאת תמיד בסימן השאלה למעלה.</small><button id="hx0">אל תציג לי את זה שוב</button></dialog>
 <dialog id="how" aria-labelledby="hh"><h2 id="hh">הוספה למסך הבית</h2><p>המשחק יקבל אייקון ויעבוד כמו אפליקציה: במסך מלא, וגם בלי אינטרנט.</p>
  <div id="os" role="group" aria-label="סוג הטלפון"><button id="os-ios">אייפון</button><button id="os-and">אנדרואיד</button></div><button class="go" id="now" hidden>להוסיף עכשיו</button><div id="hb"></div>
  <div class="row"><small>אחרי ההוספה פותחים תמיד מהאייקון. השיא נשמר שם.</small><button class="go" id="hx">סגירה</button></div></dialog>
@@ -318,7 +318,7 @@ let O={sky:'day',sec:10,snd:1,hits:0,look:-1,best:0,bests:{},eggs:{},done:{},see
 const LOOKS=[['טירון','הציוד הרגיל',0],['לוחם','כפפות ומשקפי מגן',20],['לוחם מנוסה','קסדה טקטית ואוזניות קשר',60],['לוחם מובחר','אפוד קרמי ומגיני ברכיים',120],['קלע','נשק משופצר: כוונת, משתיק ולייזר',200],['לוחם על','מדים כהים, מסכה וראיית לילה',300]];
 // שמירה פגומה או ישנה לא מפילה את המשחק: כל שדה לא תקין חוזר לברירת המחדל
 function clean(d){const o=x=>x&&typeof x=='object'&&!Array.isArray(x)?x:{},n=x=>Number.isInteger(x)&&x>=0,f=(x,k)=>Object.fromEntries(Object.entries(o(x)).filter(([,v])=>k(v)));d=o(d);
- return{sky:d.sky=='night'?'night':'day',sec:[15,10,6].includes(+d.sec)?+d.sec:10,snd:d.snd===0?0:1,hits:n(d.hits)?d.hits:0,look:n(d.look)&&d.look<LOOKS.length?d.look:-1,bests:f(d.bests,n),eggs:f(d.eggs,v=>v),done:f(d.done,v=>Array.isArray(v)&&v.every(n)),seen:f(d.seen,n),lvl:d.lvl,toured:d.toured?1:0}}
+ return{sky:d.sky=='night'?'night':'day',sec:[15,10,6].includes(+d.sec)?+d.sec:10,snd:d.snd===0?0:1,hits:n(d.hits)?d.hits:0,look:n(d.look)&&d.look<LOOKS.length?d.look:-1,bests:f(d.bests,n),eggs:f(d.eggs,v=>v),done:f(d.done,v=>Array.isArray(v)&&v.every(n)),seen:f(d.seen,n),lvl:d.lvl,nohi:d.nohi?1:0}}
 try{O=clean(JSON.parse(localStorage.getItem('pratDrill')||'{}'))}catch{}
 // המשחק פתוח בשני חלונות: מאחדים את ההתקדמות במקום לדרוס
 addEventListener('storage',e=>{if(e.key!='pratDrill'||!e.newValue)return;let d;try{d=clean(JSON.parse(e.newValue))}catch{return}
@@ -554,7 +554,7 @@ function hud(){
  $('lives').innerHTML=[0,1,2].map(j=>`<i class="${j<g.lives?'':'off'}"></i>`).join('');$('lives').setAttribute('aria-label',`נותרו ${g.lives} פסילות`);
  $('score').textContent=g.score;}
 function view(v){document.body.classList.toggle('home',v=='menu');$('menu').hidden=v!='menu';$('game').hidden=v!='game';$('end').hidden=v!='end';$('title').hidden=v!='menu'}
-function home(){const was=intro;closeIntro();run++;tm.on=0;G=null;demo=true;S.firing=S.slow=0;place(0);say('');view('menu');sets();hud();if(was&&!O.toured)$('hi').showModal()}
+function home(){const was=intro;closeIntro();run++;tm.on=0;G=null;demo=true;S.firing=S.slow=0;place(0);say('');view('menu');sets();hud();if(was&&!O.nohi)$('hi').showModal()}
 function start(mode,q){demo=false;$('ask').hidden=false;G={lvl:O.lvl,fast:O.sec==6,mode,q:q||[...Array(N).keys()],k:0,score:0,lives:3,combo:0,res:[],miss:[]};view('game');place(G.q[0]);camx=S.x-(W/SC)*CAM;turn()}
 async function turn(){
  const my=++run,i=G.q[G.k],s=step(i);tm.on=0;hud();
@@ -722,10 +722,10 @@ function tourPlace(){if(!$('tour').open)return;const sel=TOUR[ti][1],e=sel&&docu
  e.scrollIntoView({block:'nearest'});const q=e.getBoundingClientRect(),m=7,H=c.offsetHeight;
  sp.style.cssText=`left:${q.left-m}px;top:${q.top-m}px;width:${q.width+m*2}px;height:${q.height+m*2}px`;
  c.style.top=Math.max(8,q.top-H-20>=8?q.top-H-20:Math.min(q.bottom+20,vh-H-8))+'px';c.style.left=Math.max(12,Math.min(vw-c.offsetWidth-12,q.left+q.width/2-c.offsetWidth/2))+'px'}
-function tourEnd(){O.toured=1;if($('tour').open)$('tour').close();tm.on=0;home();level(tlvl);sets();hud();save()}
+function tourEnd(){O.nohi=1;if($('tour').open)$('tour').close();tm.on=0;home();level(tlvl);sets();hud();save()}
 $('help').onclick=()=>tour();
 // כניסה ראשונה: שואלים פעם אחת אם רוצים הדרכה
-$('hi').addEventListener('close',()=>{O.toured=1;save()});$('hn').onclick=()=>$('hi').close();$('hy').onclick=()=>{$('hi').close();tour(1)};
+$('hx0').onclick=()=>{O.nohi=1;save();$('hi').close()};$('hn').onclick=()=>$('hi').close();$('hy').onclick=()=>{$('hi').close();tour(1)};
 $('tend').onclick=tourEnd;$('tnext').onclick=()=>{if(++ti<TOUR.length)tourStep();else tourEnd()};$('tback').onclick=()=>{ti--;tourStep()};
 $('tour').addEventListener('cancel',e=>{e.preventDefault();tourEnd()});addEventListener('resize',tourPlace);
 /* ===== חיבורים ===== */
@@ -782,7 +782,7 @@ $('now').onclick=()=>{const a=ask;ask=null;$('how').close();a?.prompt()};
 $('hx').onclick=()=>$('how').close();
 navigator.storage?.persist?.().catch(()=>0);
 // עדכון לבד: בכל פתיחה וחזרה מהרקע בודקים אם יש גרסה חדשה. מרעננים רק בתפריט, לא באמצע משחק
-const VER='3f50c51bc9',sw=navigator.serviceWorker;
+const VER='6821a352b1',sw=navigator.serviceWorker;
 if(sw){let reg,due=0;let had=!!sw.controller;
  const calm=()=>!document.hidden&&!$('menu').hidden&&$('intro').hidden&&!document.querySelector('dialog[open]');
  const apply=()=>{if(due&&calm()){due=0;location.reload()}};setInterval(apply,1000);
